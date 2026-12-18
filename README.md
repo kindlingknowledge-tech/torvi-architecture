@@ -13,7 +13,7 @@ This repository is the public reference for how Torvi is designed: the architect
 
 Indian housing societies run their finances on Excel sheets and WhatsApp groups. Residents ask the secretary "how much do I owe?" and wait. Secretaries chase payments by hand and keep the ledger by hand.
 
-Torvi lets residents ask in plain language — English, Hindi, Telugu or a mix — on the WhatsApp they already use. No app, no login. Admins get a separate web console for the work that doesn't belong in chat.
+Torvi lets residents ask in plain language — English, Hindi, Telugu or a mix — on the WhatsApp they already use. No app, no login. Admins get a web portal for society-wide views, exports and reminders. Money is never written from chat.
 
 ```
 Resident:  "What are my dues?"
@@ -30,29 +30,31 @@ Torvi:     "✅ ₹2,500 received on 14 Sep."
 ## Architecture at a glance
 
 ```
- Resident (WhatsApp)                           Admin (browser)
-        │                                             │
-        ▼                                             ▼
- Meta WhatsApp Cloud API                     admin.torvi.in (React SPA)
-        │ HTTPS webhook                              │ WhatsApp OTP → Cognito JWT
-        ▼                                             ▼
- ┌──────────────────────────────┐            API Gateway (JWT authorizer)
- │ Webhook Lambda               │                     │
- │  1 HMAC signature check      │                     ▼
- │  2 Message dedup             │            admin-api Lambda
- │  3 Rate limit                │             · role + society re-read per call
- │  4 Injection filter          │             · one transaction per write:
- │  5 Unknown-number block      │               payment + ledger + idempotency + audit
- │  6 Role + flat from DynamoDB │                     │
+ Resident / admin (WhatsApp)                   Admin (browser)            Owner (browser)
+        │                                             │                          │
+        ▼                                             ▼                          ▼
+ Meta WhatsApp Cloud API                     admin.torvi.in (React SPA)   console.torvi.in
+        │ HTTPS webhook                               │ WhatsApp code → signed session
+        ▼                                             ▼                          ▼
+ ┌──────────────────────────────┐            admin-api Lambda            platform-api Lambda
+ │ Webhook Lambda               │             · role + society re-read     · onboard, pause,
+ │  1 HMAC signature check      │               on every call                archive societies
+ │  2 Message dedup             │             · reports, AI summary,
+ │  3 Rate limit                │               dues reminders + Pay now
+ │  4 Injection filter          │                     │
+ │  5 Unknown-number block      │                     │
+ │  6 Role + flat + society     │                     │
  └──────────────┬───────────────┘                     │
+                ▼ SQS FIFO (one group per society)    │
+         Worker Lambda                                │
                 │ session attributes (server-set)     │
                 ▼                                     │
  Amazon Bedrock Agent (Claude Haiku 4.5)              │
-   │ ReAct loop · read-only tools                     │
-   ├── getDues / getHistory ── role + flat check ─┐   │
-   └── Knowledge Base (vendors, bye-laws)         ▼   ▼
+   │ tool-use loop · no tool writes money             │
+   ├── dues / history / expenses / balance ─ role + flat check ─┐
+   └── Knowledge Base (vendors, bye-laws)                      ▼
                                           DynamoDB (ap-south-1)
-                                          ledger · payments · audit log
+ Treasurer's ledger sheet ── ledger sync ─▶ societies · users · one ledger per society
 ```
 
 | Layer | Technology |
@@ -61,8 +63,10 @@ Torvi:     "✅ ₹2,500 received on 14 Sep."
 | AI | Amazon Bedrock Agents — Claude Haiku 4.5, Bedrock Knowledge Base (RAG) |
 | Compute | AWS Lambda, Python 3.12 |
 | Data | Amazon DynamoDB (on-demand, PITR) |
-| Admin auth | Amazon Cognito custom auth with WhatsApp OTP |
-| Admin UI | React + Vite on Cloudflare Pages |
+| Admin auth | WhatsApp one-time code, keyed hash stored, signed session token |
+| Data in | Ledger sync Lambda reading the society's sheet (Google Sheets API) |
+| Queue | Amazon SQS FIFO, one message group per society |
+| Admin and owner UI | React + Vite on Cloudflare Pages (admin.torvi.in, console.torvi.in) |
 | Region | AWS ap-south-1 (Mumbai) — all resident data stays in India |
 
 ---
@@ -70,7 +74,7 @@ Torvi:     "✅ ₹2,500 received on 14 Sep."
 ## Design principles
 
 1. **The LLM is never the security boundary.** Identity, role and flat are resolved server-side and passed to tools as session attributes. Every tool checks them in code before touching data. A prompt injection can at worst produce a polite refusal. → [ADR-002](docs/decisions.md#adr-002)
-2. **Writes leave the chat.** Payments and expenses are recorded in an authenticated admin console, not through the LLM. WhatsApp is read-only for residents. → [ADR-018](docs/decisions.md#adr-018)
+2. **Writes leave the chat.** No tool the agent can call writes money, for residents or admins. Payments and expenses come from the treasurer's sheet through ledger sync; a recording screen in the console is designed. → [ADR-018](docs/decisions.md#adr-018), [ADR-024](docs/decisions.md#adr-024)
 3. **Money is append-only.** Every payment and reversal is its own record; the ledger is a derived view. Idempotency, optimistic concurrency and the audit entry commit in one transaction. → [ADR-020](docs/decisions.md#adr-020)
 4. **Privacy by architecture, not policy.** Message content is never stored. Data is classified into tiers before encryption is designed. Everything runs in-region. → [ADR-013, 016](docs/decisions.md#adr-013)
 5. **Serverless-first, scale to zero.** No servers to run for a pilot; cost tracks usage.
@@ -82,7 +86,7 @@ Torvi:     "✅ ₹2,500 received on 14 Sep."
 | Path | What's there |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Components, request lifecycle, data model, multi-tenancy |
-| [`docs/security.md`](docs/security.md) | Defence in depth: webhook, tools, admin console, data protection |
+| [`docs/security.md`](docs/security.md) | Defence in depth: webhook, tools, admin portal, data protection |
 | [`docs/decisions.md`](docs/decisions.md) | Architecture Decision Records with context and consequences |
 | [`examples/`](examples) | Short, simplified excerpts of the key patterns (not deployable) |
 | [`data/sunrise-residency/`](data/sunrise-residency) | Fully synthetic sample data for a fictional society |
@@ -94,10 +98,14 @@ Torvi:     "✅ ₹2,500 received on 14 Sep."
 
 | Phase | Scope | State |
 |---|---|---|
-| 1 | WhatsApp ↔ Bedrock agent, dues and history tools, 9-layer inbound security | Live |
-| 1.5 | Admin console (OTP login, payments, expenses, month close, analytics), audit log | Built, in parallel run |
+| 1 | WhatsApp ↔ Bedrock agent, dues, history, expenses and balance tools, inbound security | Live |
+| 1.5 | Ledger sync from the treasurer's sheet | Live |
+| 1.5 | Ledger Insights (admin.torvi.in): code sign-in, month/year views, exports, AI summary | Live |
+| 1.5 | Dues reminders on WhatsApp with a signed Pay now link | Live |
+| 1.5 | Control Tower (console.torvi.in): onboard, pause, archive societies | Live |
+| 2 | Payment and expense recording in the console (transactional, audited) | Designed |
 | 2 | Meeting minutes from voice notes (Transcribe → summary → broadcast) | Designed |
-| 3 | UPI collections and AutoPay, automated reminders | Designed |
+| 3 | UPI payment gateway, AutoPay, automatic payment matching | Designed |
 
 ---
 

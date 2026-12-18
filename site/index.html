@@ -180,7 +180,7 @@ table.pat td em{font-style:normal;color:var(--text)}
   .diagram-card{padding:14px 10px 10px}
 }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://torvi.in/#org", "name": "Torvi Technologies", "url": "https://torvi.in", "description": "WhatsApp-first AI assistant for Indian housing societies.", "address": {"@type": "PostalAddress", "addressLocality": "Hyderabad", "addressCountry": "IN"}, "founder": {"@id": "https://krishnakumarakurathi.com/#person"}, "sameAs": ["https://github.com/kindlingknowledge-tech/torvi-architecture"]}, {"@type": "Person", "@id": "https://krishnakumarakurathi.com/#person", "name": "Eswara Krishna Akurathi", "alternateName": "KK", "jobTitle": "Founder, Torvi Technologies", "url": "https://krishnakumarakurathi.com"}, {"@type": "TechArticle", "headline": "A WhatsApp AI agent for housing societies — Torvi system architecture", "url": "https://architecture.torvi.in", "inLanguage": "en-IN", "author": {"@id": "https://krishnakumarakurathi.com/#person"}, "publisher": {"@id": "https://torvi.in/#org"}, "about": ["Agentic AI", "AI agent security", "Serverless architecture", "WhatsApp"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What stops the AI showing another flat's dues?", "acceptedAnswer": {"@type": "Answer", "text": "The AI never decides who is asking. The sender is identified from server-side records before the AI runs, and every tool re-checks that identity in code. If the AI is talked into asking for another flat, the tool refuses and the data is never read."}}, {"@type": "Question", "name": "Can the AI make up a balance?", "acceptedAnswer": {"@type": "Answer", "text": "Balances aren't the AI's to invent: every figure is fetched live from the ledger by a tool, and the AI only puts it into a sentence. Automatically checking that the reply repeats the tool's numbers exactly is on the roadmap."}}, {"@type": "Question", "name": "Can someone record a fake payment by chatting?", "acceptedAnswer": {"@type": "Answer", "text": "No. The AI has no tools that change money. Payments are recorded only in the admin console, after a one-time-code sign-in, with role and society re-checked on every request and an audit entry for every change."}}, {"@type": "Question", "name": "What if a payment is submitted twice?", "acceptedAnswer": {"@type": "Answer", "text": "Each submission carries an idempotency key. The first one is saved together with the balance update and audit entry in a single transaction; a repeat with the same key returns the original receipt and writes nothing."}}, {"@type": "Question", "name": "Where is the data, and what is kept?", "acceptedAnswer": {"@type": "Answer", "text": "All resident data stays in AWS's Mumbai region. Chat messages are processed in memory and not stored. Consent is captured at first contact, in line with India's DPDP Rules, and payment records are kept for the seven years accounting rules require."}}, {"@type": "Question", "name": "Which languages does it understand?", "acceptedAnswer": {"@type": "Answer", "text": "English, Hindi, Telugu, and the mixes people actually type, such as Hinglish. The same tools and checks apply whatever the language."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://torvi.in/#org", "name": "Torvi Technologies", "url": "https://torvi.in", "description": "WhatsApp-first AI assistant for Indian housing societies.", "address": {"@type": "PostalAddress", "addressLocality": "Hyderabad", "addressCountry": "IN"}, "founder": {"@id": "https://krishnakumarakurathi.com/#person"}, "sameAs": ["https://github.com/kindlingknowledge-tech/torvi-architecture"]}, {"@type": "Person", "@id": "https://krishnakumarakurathi.com/#person", "name": "Eswara Krishna Akurathi", "alternateName": "KK", "jobTitle": "Founder, Torvi Technologies", "url": "https://krishnakumarakurathi.com"}, {"@type": "TechArticle", "headline": "A WhatsApp AI agent for housing societies — Torvi system architecture", "url": "https://architecture.torvi.in", "inLanguage": "en-IN", "author": {"@id": "https://krishnakumarakurathi.com/#person"}, "publisher": {"@id": "https://torvi.in/#org"}, "about": ["Agentic AI", "AI agent security", "Serverless architecture", "WhatsApp"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What stops the AI showing another flat's dues?", "acceptedAnswer": {"@type": "Answer", "text": "The AI never decides who is asking. The sender is identified from server-side records before the AI runs, and every tool re-checks that identity in code. If the AI is talked into asking for another flat, the tool refuses and the data is never read."}}, {"@type": "Question", "name": "Can the AI make up a balance?", "acceptedAnswer": {"@type": "Answer", "text": "Balances aren't the AI's to invent: every figure is fetched live from the ledger by a tool, and the AI only puts it into a sentence. Automatically checking that the reply repeats the tool's numbers exactly is on the roadmap."}}, {"@type": "Question", "name": "Can someone record a fake payment by chatting?", "acceptedAnswer": {"@type": "Answer", "text": "No. Nothing said in chat changes money, for residents or admins, and payment screenshots aren't read. Payments come only from the treasurer's ledger sheet, which a scheduled sync copies into Torvi."}}, {"@type": "Question", "name": "What if a payment is submitted twice?", "acceptedAnswer": {"@type": "Answer", "text": "Today the sync matches each sheet row by its key and skips rows it has already seen, so running it twice changes nothing. For the planned console screen, each submission carries an idempotency key and a repeat returns the original receipt."}}, {"@type": "Question", "name": "Where is the data, and what is kept?", "acceptedAnswer": {"@type": "Answer", "text": "All resident data stays in AWS's Mumbai region. Chat messages are processed in memory and not stored. Consent is captured at first contact, in line with India's DPDP Rules, and payment records are kept for the seven years accounting rules require."}}, {"@type": "Question", "name": "Which languages does it understand?", "acceptedAnswer": {"@type": "Answer", "text": "English, Hindi, Telugu, and the mixes people actually type, such as Hinglish. The same tools and checks apply whatever the language."}}]}]}</script>
 </head>
 <body>
 
@@ -309,7 +309,7 @@ table.pat td em{font-style:normal;color:var(--text)}
 
           <!-- channels -->
           <rect x="220" y="112" width="190" height="56" rx="10" fill="#0f1a2e" stroke="rgba(255,255,255,.18)"/>
-          <text x="315" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="#eef3ff">Admin web console</text>
+          <text x="315" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="#eef3ff">Admin portal</text>
           <text x="315" y="154" text-anchor="middle" font-size="11" fill="#7d8ca5">browser · one-time code sign-in</text>
           <rect x="590" y="112" width="190" height="56" rx="10" fill="#0f1a2e" stroke="rgba(255,255,255,.18)"/>
           <text x="685" y="136" text-anchor="middle" font-size="14" font-weight="600" fill="#eef3ff">WhatsApp</text>
@@ -327,12 +327,12 @@ table.pat td em{font-style:normal;color:var(--text)}
           <!-- interaction -->
           <rect x="180" y="342" width="300" height="66" rx="10" fill="#0f1a2e" stroke="#fbbf24" stroke-opacity=".7"/>
           <text x="330" y="368" text-anchor="middle" font-size="14" font-weight="600" fill="#eef3ff">Admin services</text>
-          <text x="330" y="387" text-anchor="middle" font-size="11" fill="#7d8ca5">validated · idempotent · step-up auth</text>
-          <text x="330" y="401" text-anchor="middle" font-size="10" fill="#fbbf24" font-family="JetBrains Mono, monospace">WRITE PATH</text>
+          <text x="330" y="387" text-anchor="middle" font-size="11" fill="#7d8ca5">reports · reminders · ledger sync from sheet</text>
+          <text x="330" y="401" text-anchor="middle" font-size="10" fill="#fbbf24" font-family="JetBrains Mono, monospace">DATA IN: TREASURER SHEET</text>
           <rect x="520" y="342" width="300" height="66" rx="10" fill="#0f1a2e" stroke="#a78bfa" stroke-opacity=".7"/>
           <text x="670" y="368" text-anchor="middle" font-size="14" font-weight="600" fill="#eef3ff">AI agent</text>
           <text x="670" y="387" text-anchor="middle" font-size="11" fill="#7d8ca5">reasoning loop · tool calling</text>
-          <text x="670" y="401" text-anchor="middle" font-size="10" fill="#a78bfa" font-family="JetBrains Mono, monospace">READ-ONLY TOOLS</text>
+          <text x="670" y="401" text-anchor="middle" font-size="10" fill="#a78bfa" font-family="JetBrains Mono, monospace">NO MONEY WRITES</text>
 
           <!-- domain -->
           <rect x="180" y="448" width="150" height="66" rx="10" fill="#0f1a2e" stroke="rgba(255,255,255,.18)"/>
@@ -499,7 +499,10 @@ table.pat td em{font-style:normal;color:var(--text)}
       <p class="seq-note">The agent was fooled at step 4 and it didn't matter. Identity came from the gate at step 2, not from the message, and the tool enforced it in code at step 5.</p>
     </div>
 
-    <div class="flow-label"><h3>Write: what happens when a payment is submitted twice</h3><span class="tag t-amber">console</span></div>
+    <div class="flow-label"><h3>Today: how payments get into Torvi</h3><span class="tag t-green">live</span></div>
+    <p class="seq-note">No payment or expense is ever recorded from a chat message or a screenshot, by residents or admins. The treasurer keeps the society's ledger sheet; a scheduled ledger sync reads it, skips unchanged rows and updates each flat's balance. Residents and admins then see the new figures on WhatsApp and on admin.torvi.in.</p>
+
+    <div class="flow-label"><h3>Designed: what happens when a payment is submitted twice in the console</h3><span class="tag t-amber">designed</span></div>
     <div class="diagram-card seq">
       <div class="diagram-scroll">
         <svg viewBox="0 0 900 470" role="img" aria-labelledby="swT swD" font-family="Inter, system-ui, sans-serif">
@@ -578,13 +581,15 @@ table.pat td em{font-style:normal;color:var(--text)}
         <thead><tr><th>Pattern</th><th>What it means here</th></tr></thead>
         <tbody>
           <tr><td>Tool-using agent (ReAct)</td><td>The agent reasons about the question, calls a tool, reads the result and composes the reply.</td></tr>
-          <tr><td>Least agency</td><td>Only read-only tools are exposed; every action that changes money lives outside the agent. Addresses <em>Excessive Agency</em> in the OWASP LLM Top 10.</td></tr>
+          <tr><td>Least agency</td><td>No tool the agent can call changes money; the one admin action in chat, sending dues reminders, shows a preview and needs a confirm. Addresses <em>Excessive Agency</em> in the OWASP LLM Top 10.</td></tr>
           <tr><td>Trusted context channel</td><td>Identity, role and flat travel in server-set session state — never in the message text the model reads and could be fooled by.</td></tr>
           <tr><td>Policy at the tool boundary</td><td>The model proposes; code decides. Each tool enforces permissions deterministically, whatever the model asked for.</td></tr>
           <tr><td>Right retrieval for the data</td><td>Documents come through retrieval (RAG); balances and payments come through structured tools — never from embeddings.</td></tr>
           <tr><td>Layered guardrails</td><td>A cheap input filter before the model, permission checks after it, prompt rules last. No single layer is trusted alone.</td></tr>
           <tr><td>Language-agnostic tools</td><td>The agent understands English, Hindi, Telugu and mixed messages; the tools and data underneath are language-neutral. No translation layer — a dues question in Telugu runs exactly the same check as one in English.</td></tr>
           <tr><td>Right-sized model</td><td>A small, fast model handles conversational reads — quick responses at a cost an 11-flat society can carry.</td></tr>
+          <tr><td>The harness</td><td>Everything around the model that keeps it safe: the trust gate before it, server-set context, a short tool allow-list, policy checks inside each tool, a preview and confirm for anything that sends messages to residents, a per-society queue with dedup and retry, and no stored chat text. The model is one part; the harness is the product.</td></tr>
+          <tr><td>No money from chat</td><td>Chat messages and payment screenshots are never turned into ledger entries, because intent is easy to misread and receipts are easy to reuse. Money comes only from the treasurer's ledger sheet.</td></tr>
           <tr><td>Human in the loop <span class="tag t-blue">planned</span></td><td>AI-drafted meeting minutes are approved by an admin before anyone sees them.</td></tr>
         </tbody>
       </table>
@@ -662,8 +667,12 @@ table.pat td em{font-style:normal;color:var(--text)}
         <thead><tr><th>Concept</th><th>Implemented with</th></tr></thead>
         <tbody>
           <tr><td>Chat channel · messaging API</td><td class="mono">WhatsApp Cloud API (Meta)</td></tr>
-          <tr><td>Admin web console</td><td class="mono">React SPA · Cloudflare Pages</td></tr>
-          <tr><td>Trust gate</td><td class="mono">AWS Lambda webhook · Amazon Cognito (custom auth) · API Gateway JWT authorizer</td></tr>
+          <tr><td>Admin portal · owner console</td><td class="mono">React SPAs · Cloudflare Pages (admin.torvi.in, console.torvi.in)</td></tr>
+          <tr><td>Trust gate</td><td class="mono">AWS Lambda webhook · Amazon SQS FIFO queue · worker Lambda</td></tr>
+          <tr><td>Admin and owner sign-in</td><td class="mono">WhatsApp one-time code · keyed hash stored · signed session token (Lambda Function URLs)</td></tr>
+          <tr><td>Data in · ledger sync</td><td class="mono">AWS Lambda · Google Sheets API · AWS Secrets Manager</td></tr>
+          <tr><td>Dues reminders · Pay now link</td><td class="mono">WhatsApp message template · signed link</td></tr>
+          <tr><td>Society lifecycle</td><td class="mono">Platform API Lambda · owner list in SSM Parameter Store</td></tr>
           <tr><td>AI agent · foundation model</td><td class="mono">Amazon Bedrock Agents · Claude</td></tr>
           <tr><td>Admin services · domain logic</td><td class="mono">AWS Lambda (Python)</td></tr>
           <tr><td>Knowledge base · vector index (RAG)</td><td class="mono">Amazon Bedrock Knowledge Bases</td></tr>
@@ -725,8 +734,8 @@ table.pat td em{font-style:normal;color:var(--text)}
     <div class="faq">
       <details><summary>What stops the AI showing another flat&#39;s dues?</summary><p>The AI never decides who is asking. The sender is identified from server-side records before the AI runs, and every tool re-checks that identity in code. If the AI is talked into asking for another flat, the tool refuses and the data is never read.</p></details>
       <details><summary>Can the AI make up a balance?</summary><p>Balances aren&#39;t the AI&#39;s to invent: every figure is fetched live from the ledger by a tool, and the AI only puts it into a sentence. Automatically checking that the reply repeats the tool&#39;s numbers exactly is on the roadmap.</p></details>
-      <details><summary>Can someone record a fake payment by chatting?</summary><p>No. The AI has no tools that change money. Payments are recorded only in the admin console, after a one-time-code sign-in, with role and society re-checked on every request and an audit entry for every change.</p></details>
-      <details><summary>What if a payment is submitted twice?</summary><p>Each submission carries an idempotency key. The first one is saved together with the balance update and audit entry in a single transaction; a repeat with the same key returns the original receipt and writes nothing.</p></details>
+      <details><summary>Can someone record a fake payment by chatting?</summary><p>No. Nothing said in chat changes money, for residents or admins, and payment screenshots aren't read. Payments come only from the treasurer's ledger sheet, which a scheduled sync copies into Torvi.</p></details>
+      <details><summary>What if a payment is submitted twice?</summary><p>Today the sync matches each sheet row by its key and skips rows it has already seen, so running it twice changes nothing. For the planned console screen, each submission carries an idempotency key and a repeat returns the original receipt.</p></details>
       <details><summary>Where is the data, and what is kept?</summary><p>All resident data stays in AWS&#39;s Mumbai region. Chat messages are processed in memory and not stored. Consent is captured at first contact, in line with India&#39;s DPDP Rules, and payment records are kept for the seven years accounting rules require.</p></details>
       <details><summary>Which languages does it understand?</summary><p>English, Hindi, Telugu, and the mixes people actually type, such as Hinglish. The same tools and checks apply whatever the language.</p></details>
     </div>
