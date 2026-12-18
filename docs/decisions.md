@@ -15,11 +15,13 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 | [ADR-015](#adr-015) | Capture consent at first interaction | Accepted |
 | [ADR-016](#adr-016) | Classify data before designing encryption | Implemented |
 | [ADR-018](#adr-018) | Admin writes move to a web console; WhatsApp is read-only | Implemented |
-| [ADR-019](#adr-019) | Admin login with WhatsApp OTP via Cognito custom auth | Implemented |
+| [ADR-019](#adr-019) | Admin login with WhatsApp OTP via Cognito custom auth | Revised: implemented without Cognito |
 | [ADR-020](#adr-020) | Append-only payments; ledger is a derived view | Implemented |
 | [ADR-021](#adr-021) | Explicit `adjustment` and month lifecycle on the ledger | Implemented |
 | [ADR-022](#adr-022) | Resolve role and society server-side on every request | Implemented |
 | [ADR-023](#adr-023) | Compute analytics on read (v1) | Implemented |
+| [ADR-024](#adr-024) | The treasurer's sheet stays the entry point; sync it in | Implemented |
+| [ADR-025](#adr-025) | A per-society FIFO queue between webhook and agent | Implemented |
 
 ---
 
@@ -89,12 +91,14 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 **Context.** Recording payments by chat meant an LLM sat in the middle of every financial write — the largest prompt-injection surface in the system. Chat is also a poor fit for tables, bulk entry and charts.
 **Decision.** Payments, reversals, expenses, month close, residents and export move to an authenticated console. After a two-week parallel run, write tools are removed from the agent.
 **Consequence.** The agent becomes read-only. A new deployable (SPA + API).
+**Update, Dec 2026.** Write tools removed from the agent: `recordPayment` and `recordExpenses` answer with a fixed message and write nothing, and payment screenshots are no longer read in chat (a picture can't prove a payment is new). Until the console's recording screen is live, the ledger sheet is the entry point (ADR-024).
 
 <a id="adr-019"></a>
 ### ADR-019 · Admin login with WhatsApp OTP via Cognito custom auth
 **Context.** SMS OTP in India requires DLT registration; admins already live on WhatsApp.
 **Decision.** Cognito custom auth with define/create/verify triggers; the code is sent as a WhatsApp authentication template. Admin-created users only, strict attempt and send limits, no enumeration.
 **Consequence.** Cognito handles signing, refresh and revocation. Trade-off accepted: admin phone numbers are also held in Cognito.
+**Revised, Dec 2026.** Built without Cognito: the admin API sends the WhatsApp code, stores only an HMAC of it (5 minutes, limited tries) and returns a signed 12-hour session token. Role, status and society are still re-read on every request (ADR-022), so revocation stays immediate. One fewer service holding admin phone numbers.
 
 <a id="adr-020"></a>
 ### ADR-020 · Append-only payments; ledger is a derived view
@@ -118,3 +122,15 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 **Context.** About 50 ledger rows per society per year.
 **Decision.** Aggregate in the API (collection efficiency, ageing buckets, expense mix, month-on-month flags) and chart client-side. No warehouse.
 **Consequence.** Zero extra infrastructure. Revisit with a precomputed summary at ~10 societies.
+
+<a id="adr-024"></a>
+### ADR-024 · The treasurer's sheet stays the entry point; sync it in
+**Context.** Treasurers already keep the society's books in a sheet. Asking them to re-enter everything in a new tool on day one is the fastest way to lose them.
+**Decision.** A ledger sync Lambda reads the sheet through the Google Sheets API on a schedule and upserts changed rows into the society's ledger table. Months that don't reconcile are held back and reported, not guessed.
+**Consequence.** Zero change in the treasurer's routine; the bot and portal are only as fresh as the last sync, and the sheet's layout is a contract. The console's recording screen can replace the sheet society by society.
+
+<a id="adr-025"></a>
+### ADR-025 · A per-society FIFO queue between webhook and agent
+**Context.** Meta expects a fast 200, and the agent can take seconds. Two quick messages from one society could otherwise be answered out of order.
+**Decision.** The webhook does its checks, then puts the message on an SQS FIFO queue with the society as the message group. A worker Lambda calls the agent and replies.
+**Consequence.** Fast acknowledgement to Meta, ordered handling per society, and retries that don't double-answer. One more moving part to monitor.
