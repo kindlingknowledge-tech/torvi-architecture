@@ -133,3 +133,4 @@ balance = opening_balance + total_expenses − amount_received + adjustment
 * Admin and platform APIs are defined in AWS SAM.
 * Logs carry masked phone numbers and never OTPs or message bodies, and are deleted after 30 days.
 * Ledger sync warnings and failures go to SNS.
+* A monthly bill alert on the account.
