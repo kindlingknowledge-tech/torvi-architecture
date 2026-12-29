@@ -1,6 +1,6 @@
 # Examples
 
-Short excerpts that show the patterns described in [`docs/`](../docs). They are simplified from production code — configuration, retries, logging and most error handling are trimmed — and are **not deployable**.
+Short excerpts that show the patterns described in [`docs/`](../docs). They are simplified from production code or from a design — configuration, retries, logging and most error handling are trimmed — and are **not deployable**. `payment_transaction.py` is a design that wasn't used; in production `webhook_pipeline.py` notes injection phrases instead of refusing them.
 
 | File | Pattern |
 |---|---|
