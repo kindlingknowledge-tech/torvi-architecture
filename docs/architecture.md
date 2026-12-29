@@ -4,10 +4,10 @@
 
 | Actor | Channel | Can do |
 |---|---|---|
-| Resident | WhatsApp | Ask about own dues, payment history, society expenses and balance, vendor contacts; get a Pay now link |
-| Admin (secretary, treasurer) | WhatsApp + Ledger Insights (admin.torvi.in) | Everything a resident can, plus society-wide views, AI summary, exports and dues reminders. **No money is written from chat.** |
-| Treasurer | The society's ledger sheet | Enters payments and expenses where they always have; ledger sync brings them in |
-| Owner (Torvi) | Control Tower (console.torvi.in) | Onboard, pause and archive societies. No routine access to society financial data |
+| Resident | WhatsApp | Ask about own dues, payment history, society expenses and balance, vendor contacts; get a Pay now link; send a payment screenshot |
+| Admin (secretary, treasurer) | WhatsApp + Ledger Insights (admin.torvi.in) | Everything a resident can, plus society-wide views, AI summary, exports, dues reminders, and recording or confirming payments. **The AI never writes money.** |
+| Treasurer | The society's ledger sheet, WhatsApp, admin.torvi.in | Enters payments and expenses in the sheet as before, or confirms residents' payments with a button |
+| Owner (Torvi) | Control Tower (console.torvi.in) | Onboard, pause and archive societies, manage their people, see each society's totals and export its records. Changes are logged |
 
 External systems: Meta WhatsApp Cloud API, Amazon Bedrock, Google Sheets API, UPI apps (via a signed pay link), Cloudflare Pages. Planned: a UPI payment gateway.
 
@@ -17,12 +17,12 @@ External systems: Meta WhatsApp Cloud API, Amazon Bedrock, Google Sheets API, UP
 
 | Component | Responsibility |
 |---|---|
-| **Webhook Lambda** | Single entry point behind a Lambda Function URL. Verifies Meta's HMAC signature, deduplicates retries, rate-limits, filters known prompt-injection phrases, resolves the sender's flat, role and society from DynamoDB, checks the society is active, then puts the message on a queue. Returns 200 to Meta quickly. Unknown numbers stop here, at zero AI cost. |
+| **Webhook Lambda** | Single entry point behind a Lambda Function URL. Verifies Meta's HMAC signature, deduplicates retries, rate-limits, notes known prompt-injection phrases in the log, resolves the sender's flat, role and society from DynamoDB, checks the society is active, then puts the message on a queue. Returns 200 to Meta quickly. Unknown numbers stop here, at zero AI cost. |
 | **SQS FIFO queue** | One message group per society, so each society's messages are handled in order, one at a time. |
-| **Worker Lambda** | Takes a message from the queue, sends first-time welcome, invokes the agent with server-set session attributes, sends the reply. Pictures get a fixed reply: payment proof is not taken in chat. |
+| **Worker Lambda** | Takes a message from the queue, sends the first-time welcome and privacy message, invokes the agent with server-set session attributes, sends the reply. A payment screenshot is read by an AI model in India and passed to the treasurer to confirm. |
 | **Bedrock Agent** | Claude (a small, fast model) running a tool-use loop. Chooses tools, interprets results, replies in the user's language. Receives `flat_no`, `role` and `society_id` as session attributes — never from the message text. |
-| **Tools Lambda** | One Lambda with an internal router for all agent tools. Every function checks role and flat from session attributes first. Read tools: dues, history, society expenses, society balance, pay link, admin summary. Admin action: send dues reminders (preview, then confirm). `recordPayment` and `recordExpenses` are switched off and write nothing. |
-| **Knowledge Base** | Bedrock KB over society documents (vendor directory, bye-laws). Financial data is deliberately *not* in the KB — it comes from DynamoDB through access-controlled tools. |
+| **Tools Lambda** | One Lambda with an internal router for all agent tools. Every function checks role and flat from session attributes first. Read tools: dues, history, receipts, society expenses, society balance, pay link, and committee figures for admins. Admin action: send dues reminders (preview, then confirm). `recordPayment` and `recordExpenses` are switched off and write nothing. |
+| **Knowledge Base** | Bedrock KB over society documents (vendor directory, old society totals), stored in Amazon S3 Vectors in Mumbai. Each search is limited to the asker's own society. No flat's dues or payments are in the KB; they come from DynamoDB through access-controlled tools. |
 
 ### Data in (ledger sync)
 
@@ -34,7 +34,7 @@ External systems: Meta WhatsApp Cloud API, Amazon Bedrock, Google Sheets API, UP
 
 | Component | Responsibility |
 |---|---|
-| **React SPA** | Month and year views, defaulters, charts, CSV/PDF export, AI summary and questions, dues reminders. Static on Cloudflare Pages. |
+| **Web app** | Month and year views, defaulters, charts, CSV/PDF export, AI summary and questions, dues reminders, payments. Plain JavaScript, static on Cloudflare Pages. |
 | **Admin API Lambda** | Passwordless sign-in: a one-time code is sent as a WhatsApp authentication template; only an HMAC of the code is stored, for 5 minutes, with limited tries. Success returns a signed session token. Every request re-reads role, status and society from the database, so revocation is immediate. AI summaries use a direct Bedrock model call over figures the API has already computed. |
 
 ### Owner (Control Tower, console.torvi.in)
@@ -55,10 +55,13 @@ External systems: Meta WhatsApp Cloud API, Amazon Bedrock, Google Sheets API, UP
 | Table | Purpose |
 |---|---|
 | `torvi-societies` | One row per society: status, ledger table name, agent alias, settings |
-| `torvi-users` | Identity: phone → flat, role, society, consent |
-| `torvi-ledger-<society>` | One ledger table per society (ADR-003): monthly rows per flat, expenses, balance block |
+| `torvi-users` | Identity: phone → name, flat, role, society |
+| `torvi-ledger-<society>` | One ledger table per society (ADR-003): monthly rows per flat |
+| `torvi-society-expenses` | Each month's expenses and balance block, keyed by society |
+| `torvi-payments` | Payments, screenshots' details, receipts, keyed by society |
+| `torvi-audit-log` | Who changed what |
 | `message-dedup` | Dedup, rate-limit counters, idempotency markers — all with TTL |
-| `analytics` | One record per message: timing and outcome, no message text |
+| `analytics` | One record per message: number, flat and time, no message text; deleted after 90 days |
 
 ## 3. The harness
 
@@ -66,13 +69,13 @@ The model chooses words and which tool to call. Everything around it is the **ha
 
 | Part | What it does |
 |---|---|
-| Trust gate | Signature check, dedup, rate limit, injection filter, unknown-number block — before any AI cost |
+| Trust gate | Signature check, dedup, rate limit, unknown-number block — before any AI cost |
 | Trusted context | Identity, role, flat and society go to the agent as server-set session attributes |
 | Tool allow-list | The agent can only call the tools above; none of them writes money |
 | Policy at the tool boundary | Each tool re-checks role and flat in code, whatever the model asked |
 | Confirmation for side effects | The one admin action that reaches people (reminders) shows a preview and needs a YES |
 | Ordered, retry-safe delivery | FIFO queue per society, dedup on inbound events, backoff on WhatsApp sends |
-| No memory of messages | Message text is processed in memory and never stored |
+| No saved messages | Message text waits in a queue only until it's answered (a day at most if it keeps failing), and isn't saved |
 
 ## 4. Request lifecycle — resident message
 
@@ -81,11 +84,12 @@ The model chooses words and which tool to call. Everything around it is the **ha
 2. Webhook verifies X-Hub-Signature-256 (HMAC-SHA256, constant-time compare). Bad → 403.
 3. Conditional put of message_id (24h TTL). Already seen → 200, stop.
 4. Atomic counter per phone per hour. Over limit → polite reply, stop.
-5. Injection phrase filter. Match → generic reply, stop (agent never called).
+5. Known injection phrases are noted in the log. The message goes on: access is decided at step 11.
 6. Phone lookup. Unknown number → "ask your secretary to register you", stop (zero AI cost).
 7. Society status check. Paused or archived → fixed reply, stop.
 8. Message goes on the society's FIFO queue.
-9. Worker: first message ever → welcome. Picture → fixed reply, stop.
+9. Worker: first message ever → welcome, guide and privacy message. Payment screenshot →
+    read by AI, then a treasurer or admin confirms it.
 10. invoke_agent(sessionAttributes = {flat_no, role, society_id}) — set by server.
 11. Agent calls getDues → tool compares requested flat to session flat; resident asking
     for another flat gets access_denied before any query runs.
@@ -95,14 +99,18 @@ The model chooses words and which tool to call. Everything around it is the **ha
 ## 5. How money gets into Torvi today
 
 ```
-1. The treasurer records payments and expenses in the society's ledger sheet, as before.
-2. Ledger sync reads the sheet on a schedule and upserts changed rows into the
+1. The treasurer types payments and expenses in the society's ledger sheet, as before,
+   or records a payment in the admin portal,
+   or confirms a resident's payment screenshot with a button.
+2. A payment recorded or confirmed in Torvi gets a receipt number and is added to the
+   flat's cell in the sheet, with a note. The sheet stays the one record.
+3. Ledger sync reads the sheet on a schedule and upserts changed rows into the
    society's ledger table. Re-running it changes nothing that hasn't changed.
-3. Months whose carry-forward doesn't reconcile are held back and reported.
-4. The bot and Ledger Insights read the synced ledger.
+4. Problems found in the sheet are reported.
+5. The bot and Ledger Insights read the synced ledger.
 ```
 
-No path from chat writes money. A recording screen in the admin console with idempotent, transactional writes (ADR-020) is designed; see `examples/payment_transaction.py`.
+The AI never writes money; a person records or confirms every payment. `examples/payment_transaction.py` shows the first design (ADR-020), which was replaced by writing to the sheet.
 
 ## 6. Ledger model
 
@@ -123,6 +131,5 @@ balance = opening_balance + total_expenses − amount_received + adjustment
 ## 8. Operations
 
 * Admin and platform APIs are defined in AWS SAM.
-* Logs carry masked phone numbers and never OTPs or message bodies.
+* Logs carry masked phone numbers and never OTPs or message bodies, and are deleted after 30 days.
 * Ledger sync warnings and failures go to SNS.
-* Billing alarm on the account.

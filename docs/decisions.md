@@ -10,14 +10,14 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 | [ADR-005](#adr-005) | Hash phone numbers as keys | Superseded by ADR-013 |
 | [ADR-007](#adr-007) | Society owns its data; defined exit terms | Accepted |
 | [ADR-008](#adr-008) | One tools Lambda with an internal router | Implemented |
-| [ADR-012](#adr-012) | Keep the vector store in-region | Accepted |
+| [ADR-012](#adr-012) | Keep the vector store in-region | Implemented |
 | [ADR-013](#adr-013) | PII vault: tokenisation + KMS + field-level encryption | Accepted |
 | [ADR-015](#adr-015) | Capture consent at first interaction | Accepted |
 | [ADR-016](#adr-016) | Classify data before designing encryption | Implemented |
 | [ADR-018](#adr-018) | Admin writes move to a web console; WhatsApp is read-only | Implemented |
 | [ADR-019](#adr-019) | Admin login with WhatsApp OTP via Cognito custom auth | Revised: implemented without Cognito |
-| [ADR-020](#adr-020) | Append-only payments; ledger is a derived view | Implemented |
-| [ADR-021](#adr-021) | Explicit `adjustment` and month lifecycle on the ledger | Implemented |
+| [ADR-020](#adr-020) | Append-only payments; ledger is a derived view | Revised: payments are never deleted, the sheet stays the ledger |
+| [ADR-021](#adr-021) | Explicit `adjustment` and month lifecycle on the ledger | Partly: `adjustment` is in place, months follow the sheet |
 | [ADR-022](#adr-022) | Resolve role and society server-side on every request | Implemented |
 | [ADR-023](#adr-023) | Compute analytics on read (v1) | Implemented |
 | [ADR-024](#adr-024) | The treasurer's sheet stays the entry point; sync it in | Implemented |
@@ -65,6 +65,7 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 **Context.** Society documents (bye-laws, vendor lists) can contain personal data.
 **Decision.** Consolidate retrieval on Bedrock Knowledge Bases with a vector store in ap-south-1.
 **Consequence.** All resident data, including embeddings, stays in India.
+**Update, Dec 2026.** Done: the index moved from Pinecone in the USA to Amazon S3 Vectors in Mumbai, and each search is limited to the asker's society. It held vendor contacts and society totals, no residents.
 
 <a id="adr-013"></a>
 ### ADR-013 · PII vault: tokenisation + KMS + field-level encryption
@@ -80,6 +81,7 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 ### ADR-015 · Capture consent at first interaction
 **Decision.** First contact shows a short privacy notice and waits for explicit agreement; the timestamp is stored with the identity record.
 **Consequence.** Evidence of consent for DPDP compliance, designed in rather than retrofitted.
+**Update, Dec 2026.** Partly done: each new person gets a short privacy message at first contact. Waiting for agreement and storing its time isn't built yet.
 
 <a id="adr-016"></a>
 ### ADR-016 · Classify data before designing encryption
@@ -91,7 +93,7 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 **Context.** Recording payments by chat meant an LLM sat in the middle of every financial write — the largest prompt-injection surface in the system. Chat is also a poor fit for tables, bulk entry and charts.
 **Decision.** Payments, reversals, expenses, month close, residents and export move to an authenticated console. After a two-week parallel run, write tools are removed from the agent.
 **Consequence.** The agent becomes read-only. A new deployable (SPA + API).
-**Update, Dec 2026.** Write tools removed from the agent: `recordPayment` and `recordExpenses` answer with a fixed message and write nothing, and payment screenshots are no longer read in chat (a picture can't prove a payment is new). Until the console's recording screen is live, the ledger sheet is the entry point (ADR-024).
+**Update, Dec 2026.** Write tools removed from the agent: `recordPayment` and `recordExpenses` answer with a fixed message and write nothing. A payment screenshot is read by AI, but only a treasurer on WhatsApp, or an admin in the portal, can confirm it; repeats are flagged. The ledger sheet stays the one record (ADR-024).
 
 <a id="adr-019"></a>
 ### ADR-019 · Admin login with WhatsApp OTP via Cognito custom auth
@@ -105,6 +107,7 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 **Context.** The first version updated a balance in place and kept only the last transaction ID. Retries could double-count, and history was lossy.
 **Decision.** Every receipt and reversal is its own item. The ledger update, an idempotency marker and the audit entry are written in one `TransactWriteItems`, conditioned on the ledger's previous `amount_received`.
 **Consequence.** Retries are no-ops, races fail safely, reversals are new entries, and a 7-year record exists by construction.
+**Revised, Dec 2026.** A payment is its own record, a cancelled one is kept with the reason, and each submission is saved once. The balance isn't updated in the same transaction: the payment is added to the society's sheet, and ledger sync brings the new balance in.
 
 <a id="adr-021"></a>
 ### ADR-021 · Explicit `adjustment` and month lifecycle
@@ -127,7 +130,8 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 ### ADR-024 · The treasurer's sheet stays the entry point; sync it in
 **Context.** Treasurers already keep the society's books in a sheet. Asking them to re-enter everything in a new tool on day one is the fastest way to lose them.
 **Decision.** A ledger sync Lambda reads the sheet through the Google Sheets API on a schedule and upserts changed rows into the society's ledger table. Months that don't reconcile are held back and reported, not guessed.
-**Consequence.** Zero change in the treasurer's routine; the bot and portal are only as fresh as the last sync, and the sheet's layout is a contract. The console's recording screen can replace the sheet society by society.
+**Consequence.** Zero change in the treasurer's routine; the bot and portal are only as fresh as the last sync, and the sheet's layout is a contract.
+**Update, Dec 2026.** The admin portal can now record payments too, by adding them to the sheet, so nothing is entered twice.
 
 <a id="adr-025"></a>
 ### ADR-025 · A per-society FIFO queue between webhook and agent
