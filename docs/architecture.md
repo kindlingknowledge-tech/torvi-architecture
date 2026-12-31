@@ -18,7 +18,7 @@ External systems: Meta WhatsApp Cloud API, Amazon Bedrock, Google Sheets API, UP
 | Component | Responsibility |
 |---|---|
 | **Webhook Lambda** | Single entry point behind a Lambda Function URL. Verifies Meta's HMAC signature, deduplicates retries, rate-limits, notes known prompt-injection phrases in the log, resolves the sender's flat, role and society from DynamoDB, checks the society is active, then puts the message on a queue. Returns 200 to Meta quickly. Unknown numbers stop here, at zero AI cost. |
-| **SQS FIFO queue** | One message group per society, so each society's messages are handled in order, one at a time. |
+| **SQS FIFO queue** | One message group per person, so each person's messages are answered in order and a slow answer holds up nobody else. |
 | **Worker Lambda** | Takes a message from the queue, sends the first-time welcome and privacy message, invokes the agent with server-set session attributes, sends the reply. A payment screenshot is read by an AI model in India and passed to the treasurer to confirm. |
 | **Bedrock Agent** | Claude (a small, fast model) running a tool-use loop. Chooses tools, interprets results, replies in the user's language. Receives `flat_no`, `role` and `society_id` as session attributes — never from the message text. |
 | **Tools Lambda** | One Lambda with an internal router for all agent tools. Every function checks role and flat from session attributes first. Read tools: dues, history, receipts, society expenses, society balance, pay link, and committee figures for admins. Admin action: send dues reminders (preview, then confirm). `recordPayment` and `recordExpenses` are switched off and write nothing. |
@@ -48,7 +48,7 @@ External systems: Meta WhatsApp Cloud API, Amazon Bedrock, Google Sheets API, UP
 | Component | Responsibility |
 |---|---|
 | **Reminder sender** | Sends an approved WhatsApp utility template to each flat with dues, from the admin portal or an admin's WhatsApp request (preview, then confirm). |
-| **Pay now link** | Each reminder carries a link signed with a key in Secrets Manager (flat, month, amount, expiry). The pay page opens the resident's UPI app; money goes straight to the society's account. Torvi never holds funds. |
+| **Pay now link** | Each reminder carries a link signed with a key in Secrets Manager (flat, month, amount, expiry). The pay page shows the UPI ID and a QR code; money goes straight to the society's account. Torvi never holds funds. |
 
 ### Data stores (DynamoDB, ap-south-1)
 
@@ -74,7 +74,8 @@ The model chooses words and which tool to call. Everything around it is the **ha
 | Tool allow-list | The agent can only call the tools above; none of them writes money |
 | Policy at the tool boundary | Each tool re-checks role and flat in code, whatever the model asked |
 | Confirmation for side effects | The one admin action that reaches people (reminders) shows a preview and needs a YES |
-| Ordered, retry-safe delivery | FIFO queue per society, dedup on inbound events, backoff on WhatsApp sends |
+| Ordered, retry-safe delivery | FIFO queue with a line per person, dedup on inbound events, backoff on WhatsApp sends |
+| Last look at the reply | Code puts the real names back and removes payment details and links Torvi didn't make |
 | No saved messages | Message text waits in a queue only until it's answered (a day at most if it keeps failing), and isn't saved |
 
 ## 4. Request lifecycle — resident message
@@ -87,7 +88,7 @@ The model chooses words and which tool to call. Everything around it is the **ha
 5. Known injection phrases are noted in the log. The message goes on: access is decided at step 11.
 6. Phone lookup. Unknown number → "ask your secretary to register you", stop (zero AI cost).
 7. Society status check. Paused or archived → fixed reply, stop.
-8. Message goes on the society's FIFO queue.
+8. Message goes on the FIFO queue, in that person's own line.
 9. Worker: first message ever → welcome, guide and privacy message. Payment screenshot →
     read by AI, then a treasurer or admin confirms it.
 10. invoke_agent(sessionAttributes = {flat_no, role, society_id}) — set by server.

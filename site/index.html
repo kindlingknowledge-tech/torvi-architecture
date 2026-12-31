@@ -39,7 +39,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(5,9,18,.9);backdrop-filter:
 nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
 .logo{font-family:var(--mono);font-weight:600;color:#fff;font-size:15px;letter-spacing:-.3px;white-space:nowrap}
 .logo span{color:var(--teal)}
-.navlinks{display:flex;gap:22px;flex:1;overflow-x:auto;scrollbar-width:none}
+.navlinks{display:flex;gap:20px;flex:1;overflow-x:auto;scrollbar-width:none}
 .navlinks::-webkit-scrollbar{display:none}
 .navlinks a{color:var(--dim);font-size:13px;font-weight:500;white-space:nowrap}
 .navlinks a:hover{color:var(--bright);text-decoration:none}
@@ -72,6 +72,10 @@ h3{font-size:15.5px;color:var(--bright);font-weight:600;margin-bottom:6px}
 .legend{display:flex;flex-wrap:wrap;gap:18px;padding:14px 8px 4px;border-top:1px solid var(--line);margin-top:10px;font-size:12.5px;color:var(--dim)}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .legend i{display:inline-block;width:22px;height:0;border-top:2px solid}
+.legend.boxes i{width:14px;height:14px;border:2px solid;border-radius:4px}
+.legend.boxes b{font-family:var(--mono);font-size:11px;color:var(--amber)}
+.harness .diagram-scroll svg{min-width:1000px}
+.sh p b{color:var(--bright)}
 .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
 .note{background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);padding:18px}
 .note p{font-size:14px;color:var(--dim)}
@@ -190,6 +194,7 @@ table.pat td em{font-style:normal;color:var(--text)}
     <div class="navlinks">
       <a href="#why">Why it's hard</a>
       <a href="#view">Conceptual view</a>
+      <a href="#harness">Harness</a>
       <a href="#paths">Request paths</a>
       <a href="#patterns">AI patterns</a>
       <a href="#qualities">Qualities</a>
@@ -429,10 +434,192 @@ table.pat td em{font-style:normal;color:var(--text)}
   </div>
 </section>
 
+<section id="harness">
+  <div class="wrap">
+    <div class="sh">
+      <div class="kicker">03 · Agent harness</div>
+      <h2>Where the model stops and the code takes over</h2>
+      <p><b>Agent = model + harness.</b> The model reasons and chooses. The harness decides what it sees, what it can do and what it may change. This is the chat path from the diagram above, opened up.</p>
+    </div>
+
+    <div class="diagram-card harness">
+      <div class="diagram-scroll" tabindex="0" role="region" aria-label="Agent harness diagram, scrollable">
+        <svg viewBox="0 0 1120 884" role="img" aria-labelledby="hnT hnD" font-family="Inter, system-ui, sans-serif">
+          <title id="hnT">Torvi agent harness</title>
+          <desc id="hnD">A resident's WhatsApp message enters the harness, a large box of code around a smaller box for the model. The harness has seven numbered jobs. One, input control. Two, identity and role. Three, context assembly. The model then loops through reason, act and observe: it names a tool, the tool gate, job four, checks flat and role and runs it, and the result goes back to the model. State, job five, is the treasurer's sheet, a synced database and documents. Output control, job six, cleans the answer before it returns to WhatsApp. Job seven is logs, alarms and tests. The model never decides who is asking or what they may see, never runs a tool itself, never writes to the ledger, never reads the ledger itself, and is not given the asker's name or phone number by Torvi. Recording money from chat is switched off.</desc>
+          <defs>
+            <marker id="ha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#fbbf24"/></marker>
+            <marker id="hv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#a78bfa"/></marker>
+            <marker id="hg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#4ade80"/></marker>
+            <marker id="hb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#60a5fa"/></marker>
+            <marker id="hn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#7d8ca5"/></marker>
+          </defs>
+          <!-- zones -->
+          <rect x="8" y="16" width="164" height="336" rx="16" fill="#7d8ca5" fill-opacity="0.05" stroke="#7d8ca5" stroke-opacity="0.4" stroke-width="1.5"/>
+          <rect x="194" y="16" width="918" height="852" rx="16" fill="#fbbf24" fill-opacity="0.035" stroke="#fbbf24" stroke-opacity="0.6" stroke-width="1.5"/>
+          <rect x="424" y="342" width="288" height="404" rx="16" fill="#a78bfa" fill-opacity="0.09" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.5"/>
+          <rect x="752" y="342" width="184" height="404" rx="16" fill="#4ade80" fill-opacity="0.06" stroke="#4ade80" stroke-opacity="0.5" stroke-width="1.5"/>
+          <rect x="954" y="342" width="146" height="404" rx="16" fill="#60a5fa" fill-opacity="0.06" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="1.5"/>
+          <!-- channel -->
+          <text x="22" y="42" font-size="10.5" fill="#7d8ca5" font-weight="600" font-family="JetBrains Mono, monospace" letter-spacing="1.5">CHANNEL</text>
+          <rect x="20" y="92" width="140" height="86" rx="10" fill="#0f1a2e" stroke="#7d8ca5" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="90.0" y="124.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">WhatsApp</text>
+          <text x="90.0" y="141.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">the only way in</text>
+          <text x="90.0" y="156.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">for this path</text>
+          <rect x="20" y="248" width="140" height="86" rx="10" fill="#0f1a2e" stroke="#7d8ca5" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="90.0" y="280.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Resident</text>
+          <text x="90.0" y="297.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">asks in English,</text>
+          <text x="90.0" y="312.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">Hindi or Telugu</text>
+          <path d="M90 184V242" stroke="#7d8ca5" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hn)" marker-start="url(#hn)"/>
+          <!-- harness -->
+          <text x="212" y="42" font-size="11" fill="#fbbf24" font-weight="600" font-family="JetBrains Mono, monospace" letter-spacing="1.2">THE HARNESS · CODE THE MODEL CAN'T OVERRIDE</text>
+          <rect x="208" y="92" width="196" height="86" rx="10" fill="#0f1a2e" stroke="#fbbf24" stroke-opacity=".75" stroke-width="1.3"/>
+          <circle cx="225" cy="109" r="9.5" fill="#fbbf24"/>
+          <text x="225" y="113" font-size="11" fill="#050912" font-weight="700" text-anchor="middle">1</text>
+          <text x="306.0" y="124.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Input control</text>
+          <text x="306.0" y="141.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">signature check,</text>
+          <text x="306.0" y="156.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">duplicates dropped</text>
+          <rect x="208" y="226" width="196" height="86" rx="10" fill="#0f1a2e" stroke="#fbbf24" stroke-opacity=".75" stroke-width="1.3"/>
+          <circle cx="225" cy="243" r="9.5" fill="#fbbf24"/>
+          <text x="225" y="247" font-size="11" fill="#050912" font-weight="700" text-anchor="middle">2</text>
+          <text x="306.0" y="258.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Identity and role</text>
+          <text x="306.0" y="275.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">by number, never message;</text>
+          <text x="306.0" y="290.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">then rate limit and queue</text>
+          <rect x="424" y="226" width="288" height="86" rx="10" fill="#0f1a2e" stroke="#fbbf24" stroke-opacity=".75" stroke-width="1.3"/>
+          <circle cx="441" cy="243" r="9.5" fill="#fbbf24"/>
+          <text x="441" y="247" font-size="11" fill="#050912" font-weight="700" text-anchor="middle">3</text>
+          <text x="568.0" y="258.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Context assembly</text>
+          <text x="568.0" y="275.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">the question, flat, role and today's date;</text>
+          <text x="568.0" y="290.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">a mark in place of names, no phone number</text>
+          <rect x="752" y="226" width="348" height="86" rx="10" fill="#0f1a2e" stroke="#fbbf24" stroke-opacity=".75" stroke-width="1.3"/>
+          <circle cx="769" cy="243" r="9.5" fill="#fbbf24"/>
+          <text x="769" y="247" font-size="11" fill="#050912" font-weight="700" text-anchor="middle">6</text>
+          <text x="926.0" y="258.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Output control</text>
+          <text x="926.0" y="275.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">puts the real names back, removes payment</text>
+          <text x="926.0" y="290.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">details and links Torvi didn't make</text>
+          <path d="M160 128H202" stroke="#7d8ca5" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hn)"/>
+          <path d="M306 178V220" stroke="#fbbf24" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#ha)"/>
+          <path d="M404 269H418" stroke="#fbbf24" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#ha)"/>
+          <path d="M690 312V380" stroke="#fbbf24" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#ha)"/>
+          <path d="M926 226V66H90V86" stroke="#fbbf24" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#ha)"/>
+          <text x="620" y="60" font-size="11.5" fill="#fbbf24" text-anchor="middle">reply</text>
+          <!-- model -->
+          <text x="438" y="366" font-size="10.5" fill="#a78bfa" font-weight="600" font-family="JetBrains Mono, monospace" letter-spacing="0.6">THE MODEL · DECIDES WHAT TO DO</text>
+          <text x="438" y="384" font-size="11.5" fill="#a9b8cf">Claude on Amazon Bedrock</text>
+          <rect x="488" y="398" width="212" height="70" rx="10" fill="#0f1a2e" stroke="#a78bfa" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="594.0" y="422.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Reason</text>
+          <text x="594.0" y="439.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">reads the question and context,</text>
+          <text x="594.0" y="454.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">picks the next step</text>
+          <rect x="488" y="506" width="212" height="70" rx="10" fill="#0f1a2e" stroke="#a78bfa" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="594.0" y="530.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Act: choose a tool</text>
+          <text x="594.0" y="547.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">names a tool and its inputs,</text>
+          <text x="594.0" y="562.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">can't run it</text>
+          <rect x="488" y="614" width="212" height="70" rx="10" fill="#0f1a2e" stroke="#a78bfa" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="594.0" y="638.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Observe</text>
+          <text x="594.0" y="655.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">reads what came back,</text>
+          <text x="594.0" y="670.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">then decides again</text>
+          <path d="M594 468V500" stroke="#a78bfa" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hv)"/>
+          <path d="M594 576V608" stroke="#a78bfa" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hv)"/>
+          <path d="M488 649H456V433H482" stroke="#a78bfa" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hv)"/>
+          <text x="446" y="541" font-size="11" fill="#a78bfa" text-anchor="middle" transform="rotate(-90 446 541)">until the answer is ready</text>
+          <text x="568" y="710" font-size="11.5" fill="#eef3ff" font-weight="600" text-anchor="middle">The model proposes.</text>
+          <text x="568" y="727" font-size="11.5" fill="#a9b8cf" text-anchor="middle">Code checks and runs what it asks for.</text>
+          <path d="M700 433H732V269H746" stroke="#a78bfa" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hv)"/>
+          <text x="740" y="332" font-size="11.5" fill="#a78bfa">answer</text>
+          <path d="M700 541H746" stroke="#4ade80" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hg)"/>
+          <text x="732" y="533" font-size="11.5" fill="#4ade80" text-anchor="middle">call</text>
+          <path d="M752 649H706" stroke="#4ade80" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hg)"/>
+          <text x="732" y="641" font-size="11.5" fill="#4ade80" text-anchor="middle">result</text>
+          <!-- tool gate -->
+          <circle cx="775" cy="362" r="9.5" fill="#fbbf24"/>
+          <text x="775" y="366" font-size="11" fill="#050912" font-weight="700" text-anchor="middle">4</text>
+          <text x="792" y="366" font-size="10.5" fill="#4ade80" font-weight="600" font-family="JetBrains Mono, monospace" letter-spacing="1.2">TOOL GATE</text>
+          <text x="766" y="386" font-size="11.5" fill="#a9b8cf">Access is decided in code</text>
+          <rect x="762" y="398" width="164" height="64" rx="10" fill="#0f1a2e" stroke="#4ade80" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="844.0" y="419.0" font-size="13" fill="#eef3ff" font-weight="600" text-anchor="middle">Own flat</text>
+          <text x="844.0" y="436.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">dues, history,</text>
+          <text x="844.0" y="451.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">receipts, pay link</text>
+          <rect x="762" y="468" width="164" height="53" rx="10" fill="#0f1a2e" stroke="#4ade80" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="844.0" y="491.0" font-size="13" fill="#eef3ff" font-weight="600" text-anchor="middle">Whole society</text>
+          <text x="844.0" y="508.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">expenses, balance</text>
+          <rect x="762" y="527" width="164" height="64" rx="10" fill="#0f1a2e" stroke="#4ade80" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="844.0" y="548.0" font-size="13" fill="#eef3ff" font-weight="600" text-anchor="middle">Admins only</text>
+          <text x="844.0" y="565.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">who owes, collections,</text>
+          <text x="844.0" y="580.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">dues reminders*</text>
+          <rect x="762" y="597" width="164" height="53" rx="10" fill="#0f1a2e" stroke="#4ade80" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="844.0" y="620.0" font-size="13" fill="#eef3ff" font-weight="600" text-anchor="middle">Knowledge search</text>
+          <text x="844.0" y="637.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">filtered to own society</text>
+          <rect x="762" y="656" width="164" height="53" rx="10" fill="#0f1a2e" stroke="#4ade80" stroke-opacity=".75" stroke-width="1.3" stroke-dasharray="5 4"/>
+          <text x="844.0" y="679.0" font-size="13" fill="#a9b8cf" font-weight="600" text-anchor="middle">Record money</text>
+          <text x="844.0" y="696.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">switched off, writes nothing</text>
+          <text x="844" y="732" font-size="11.5" fill="#a9b8cf" text-anchor="middle">* preview, then a YES</text>
+          <!-- state -->
+          <circle cx="977" cy="362" r="9.5" fill="#fbbf24"/>
+          <text x="977" y="366" font-size="11" fill="#050912" font-weight="700" text-anchor="middle">5</text>
+          <text x="994" y="366" font-size="10.5" fill="#60a5fa" font-weight="600" font-family="JetBrains Mono, monospace" letter-spacing="1.2">STATE</text>
+          <text x="968" y="386" font-size="11.5" fill="#a9b8cf">Sheet is the record</text>
+          <rect x="964" y="398" width="126" height="84" rx="10" fill="#0f1a2e" stroke="#60a5fa" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="1027.0" y="429.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Ledger sheet</text>
+          <text x="1027.0" y="446.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">kept by the</text>
+          <text x="1027.0" y="461.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">treasurer</text>
+          <rect x="964" y="526" width="126" height="84" rx="10" fill="#0f1a2e" stroke="#60a5fa" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="1027.0" y="557.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Database</text>
+          <text x="1027.0" y="574.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">a synced copy</text>
+          <text x="1027.0" y="589.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">for each society</text>
+          <rect x="964" y="650" width="126" height="76" rx="10" fill="#0f1a2e" stroke="#60a5fa" stroke-opacity=".75" stroke-width="1.3"/>
+          <text x="1027.0" y="684.5" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Documents</text>
+          <text x="1027.0" y="701.5" font-size="11.5" fill="#a9b8cf" text-anchor="middle">vendors and so on</text>
+          <path d="M1027 482V520" stroke="#60a5fa" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hb)"/>
+          <text x="1036" y="506" font-size="11.5" fill="#60a5fa">sync</text>
+          <path d="M936 568H958" stroke="#4ade80" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hg)"/>
+          <path d="M926 624H944V688H958" stroke="#4ade80" stroke-width="1.8" fill="none" stroke-linejoin="round" marker-end="url(#hg)"/>
+          <!-- never -->
+          <rect x="208" y="342" width="196" height="404" rx="14" fill="#fbbf24" fill-opacity=".05" stroke="#fbbf24" stroke-opacity=".35"/>
+          <text x="224" y="368" font-size="10.5" fill="#fbbf24" font-weight="600" font-family="JetBrains Mono, monospace" letter-spacing="1.2">THE MODEL NEVER</text>
+          <path d="M225 390l7 7m0 -7l-7 7" stroke="#fb7185" stroke-width="1.8"/>
+          <text x="242" y="398" font-size="12.5" fill="#eef3ff">Decides who is asking</text>
+          <path d="M225 424l7 7m0 -7l-7 7" stroke="#fb7185" stroke-width="1.8"/>
+          <text x="242" y="432" font-size="12.5" fill="#eef3ff">Decides what a person</text>
+          <text x="242" y="449" font-size="12.5" fill="#eef3ff">may see</text>
+          <path d="M225 475l7 7m0 -7l-7 7" stroke="#fb7185" stroke-width="1.8"/>
+          <text x="242" y="483" font-size="12.5" fill="#eef3ff">Runs a tool itself</text>
+          <path d="M225 509l7 7m0 -7l-7 7" stroke="#fb7185" stroke-width="1.8"/>
+          <text x="242" y="517" font-size="12.5" fill="#eef3ff">Writes to the ledger</text>
+          <path d="M225 543l7 7m0 -7l-7 7" stroke="#fb7185" stroke-width="1.8"/>
+          <text x="242" y="551" font-size="12.5" fill="#eef3ff">Reads the ledger itself.</text>
+          <text x="242" y="568" font-size="12.5" fill="#a9b8cf">Tools fetch the figures</text>
+          <path d="M225 594l7 7m0 -7l-7 7" stroke="#fb7185" stroke-width="1.8"/>
+          <text x="242" y="602" font-size="12.5" fill="#eef3ff">Is given the asker's</text>
+          <text x="242" y="619" font-size="12.5" fill="#eef3ff">name or phone number</text>
+          <text x="224" y="694" font-size="11.5" fill="#a9b8cf">That line is what makes it</text>
+          <text x="224" y="711" font-size="11.5" fill="#a9b8cf">safe to use with a</text>
+          <text x="224" y="728" font-size="11.5" fill="#a9b8cf">society's money.</text>
+          <!-- observability -->
+          <rect x="208" y="768" width="892" height="82" rx="10" fill="#0f1a2e" stroke="#fbbf24" stroke-opacity=".75" stroke-width="1.3"/>
+          <circle cx="225" cy="785" r="9.5" fill="#fbbf24"/>
+          <text x="225" y="789" font-size="11" fill="#050912" font-weight="700" text-anchor="middle">7</text>
+          <text x="654.0" y="798.0" font-size="13.5" fill="#eef3ff" font-weight="600" text-anchor="middle">Logs, alarms and tests</text>
+          <text x="654.0" y="815.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">Logs and message counts without the message text · an email alarm when Torvi stops answering</text>
+          <text x="654.0" y="830.0" font-size="11.5" fill="#a9b8cf" text-anchor="middle">Dozens of test questions in three languages, asked before new AI instructions stay live</text>
+        </svg>
+      </div>
+      <div class="scroll-hint">scroll the diagram →</div>
+      <div class="legend boxes">
+        <span><i style="border-color:#a78bfa"></i>Model: decides what to do</span>
+        <span><i style="border-color:#fbbf24"></i>Harness: code that enforces</span>
+        <span><i style="border-color:#4ade80"></i>Tools the model may ask for</span>
+        <span><i style="border-color:#60a5fa"></i>State</span>
+        <span><i style="border-color:#7d8ca5;border-style:dashed"></i>Switched off</span>
+        <span><b>1–7</b>The seven jobs of the harness</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="paths">
   <div class="wrap">
     <div class="sh">
-      <div class="kicker">03 · Request paths</div>
+      <div class="kicker">04 · Request paths</div>
       <h2>What happens on each path</h2>
     </div>
 
@@ -572,7 +759,7 @@ table.pat td em{font-style:normal;color:var(--text)}
 <section id="patterns">
   <div class="wrap">
     <div class="sh">
-      <div class="kicker">04 · AI &amp; agentic patterns</div>
+      <div class="kicker">05 · AI &amp; agentic patterns</div>
       <h2>The patterns that keep a single agent safe and cheap</h2>
       <p>Torvi uses one tool-using agent, deliberately constrained. These are the patterns that make it safe to put in front of financial data.</p>
     </div>
@@ -588,7 +775,7 @@ table.pat td em{font-style:normal;color:var(--text)}
           <tr><td>Layered guardrails</td><td>Sender checks and a rate limit before the model, permission checks inside the tools, a last look at each AI reply on WhatsApp for payment details Torvi didn't make, and prompt rules. No single layer is trusted alone.</td></tr>
           <tr><td>Language-agnostic tools</td><td>The agent understands English, Hindi, Telugu and mixed messages; the tools and data underneath are language-neutral. No translation layer — a dues question in Telugu runs exactly the same check as one in English.</td></tr>
           <tr><td>Right-sized model</td><td>A small, fast model handles conversational reads — quick responses at a cost an 11-flat society can carry.</td></tr>
-          <tr><td>The harness</td><td>Everything around the model that keeps it safe: the trust gate before it, server-set context, a short tool allow-list, policy checks inside each tool, a preview and confirm for anything that sends messages to residents, a per-society queue with dedup and retry, and no stored chat text. The model is one part; the harness is the product.</td></tr>
+          <tr><td>The harness</td><td>Everything around the model that keeps it safe: the trust gate before it, server-set context, a short tool allow-list, policy checks inside each tool, a preview and confirm for anything that sends messages to residents, a queue with a line for each person, with dedup and retry, and no stored chat text. The model is one part; the harness is the product. <a href="#harness">See the diagram</a>.</td></tr>
           <tr><td>A person confirms money</td><td>A chat message is never turned into a ledger entry, because intent is easy to misread. A payment screenshot is only a claim: the AI reads it, repeats are flagged, and nothing is recorded until a treasurer or admin confirms it.</td></tr>
           <tr><td>Human in the loop <span class="tag t-blue">planned</span></td><td>AI-drafted meeting minutes are approved by an admin before anyone sees them.</td></tr>
         </tbody>
@@ -600,7 +787,7 @@ table.pat td em{font-style:normal;color:var(--text)}
 <section id="qualities">
   <div class="wrap">
     <div class="sh">
-      <div class="kicker">05 · Quality attributes</div>
+      <div class="kicker">06 · Quality attributes</div>
       <h2>How the architecture meets its non-functional goals</h2>
     </div>
     <div class="tw">
@@ -622,7 +809,7 @@ table.pat td em{font-style:normal;color:var(--text)}
 <section id="decisions">
   <div class="wrap">
     <div class="sh">
-      <div class="kicker">06 · Key decisions</div>
+      <div class="kicker">07 · Key decisions</div>
       <h2>Three decisions that shaped the structure</h2>
     </div>
     <div class="decs">
@@ -649,7 +836,7 @@ table.pat td em{font-style:normal;color:var(--text)}
 <section id="mapping">
   <div class="wrap">
     <div class="sh">
-      <div class="kicker">07 · Engineering</div>
+      <div class="kicker">08 · Engineering</div>
       <h2>Practices and implementation</h2>
       <p>The conceptual layers above map to managed services. Component-level detail is in the <a href="https://github.com/kindlingknowledge-tech/torvi-architecture/blob/main/docs/architecture.md">architecture docs</a>.</p>
     </div>
@@ -687,7 +874,7 @@ table.pat td em{font-style:normal;color:var(--text)}
 <section id="evolution">
   <div class="wrap">
     <div class="sh">
-      <div class="kicker">08 · Architecture evolution</div>
+      <div class="kicker">09 · Architecture evolution</div>
       <h2>Where the architecture goes next</h2>
     </div>
     <div class="evo">
@@ -728,7 +915,7 @@ table.pat td em{font-style:normal;color:var(--text)}
 <section id="faq">
   <div class="wrap">
     <div class="sh">
-      <div class="kicker">09 · Questions</div>
+      <div class="kicker">10 · Questions</div>
       <h2>Questions a sceptic would ask</h2>
     </div>
     <div class="faq">

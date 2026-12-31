@@ -45,7 +45,7 @@ Torvi:     "✅ ₹2,500 received on 14 Sep."
  │  5 Unknown-number block      │                     │
  │  6 Role + flat + society     │                     │
  └──────────────┬───────────────┘                     │
-                ▼ SQS FIFO (one group per society)    │
+                ▼ SQS FIFO (one line per person)      │
          Worker Lambda                                │
                 │ session attributes (server-set)     │
                 ▼                                     │
@@ -65,7 +65,7 @@ Torvi:     "✅ ₹2,500 received on 14 Sep."
 | Data | Amazon DynamoDB (on-demand, PITR) |
 | Admin auth | WhatsApp one-time code, keyed hash stored, signed session token |
 | Data in | Ledger sync Lambda reading the society's sheet, and a sheet writer that adds confirmed payments to it (Google Sheets API) |
-| Queue | Amazon SQS FIFO, one message group per society |
+| Queue | Amazon SQS FIFO, one message group per person |
 | Admin and owner UI | Static HTML, CSS and JavaScript on Cloudflare Pages (admin.torvi.in, console.torvi.in) |
 | Region | AWS ap-south-1 (Mumbai) for all data Torvi stores; the AI runs in Mumbai and Hyderabad |
 

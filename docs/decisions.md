@@ -21,7 +21,7 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 | [ADR-022](#adr-022) | Resolve role and society server-side on every request | Implemented |
 | [ADR-023](#adr-023) | Compute analytics on read (v1) | Implemented |
 | [ADR-024](#adr-024) | The treasurer's sheet stays the entry point; sync it in | Implemented |
-| [ADR-025](#adr-025) | A per-society FIFO queue between webhook and agent | Implemented |
+| [ADR-025](#adr-025) | A FIFO queue between webhook and agent | Implemented |
 
 ---
 
@@ -134,7 +134,8 @@ A selection of Torvi's decisions, each with the context that forced it. Status: 
 **Update, Dec 2026.** The admin portal can now record payments too, by adding them to the sheet, so nothing is entered twice.
 
 <a id="adr-025"></a>
-### ADR-025 · A per-society FIFO queue between webhook and agent
+### ADR-025 · A FIFO queue between webhook and agent
 **Context.** Meta expects a fast 200, and the agent can take seconds. Two quick messages from one society could otherwise be answered out of order.
 **Decision.** The webhook does its checks, then puts the message on an SQS FIFO queue with the society as the message group. A worker Lambda calls the agent and replies.
 **Consequence.** Fast acknowledgement to Meta, ordered handling per society, and retries that don't double-answer. One more moving part to monitor.
+**Amended Dec 2026.** The message group is now one person, not the whole society, so one slow or failing message no longer holds up anyone else. Order is kept within each person's own messages.
